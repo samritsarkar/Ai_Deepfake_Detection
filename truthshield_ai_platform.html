@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TruthShield AI — Professional Media Forensics & Fact Verification</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --panel-dark: #1e293b;
+      --accent-blue: #3b82f6;
+      --accent-blue-hover: #2563eb;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --success-green: #10b981;
+      --error-red: #ef4444;
+      --warning-yellow: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background-color: var(--panel-dark);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-icon {
+      color: var(--accent-blue);
+      font-size: 1.75rem;
+    }
+
+    .logo-text {
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: 0.5px;
+      background: linear-gradient(to right, #fff, var(--text-muted));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--text-main);
+    }
+
+    main {
+      flex: 1;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 1024px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background-color: var(--panel-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .panel-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.75rem;
+    }
+
+    .tabs {
+      display: flex;
+      background-color: rgba(15, 23, 42, 0.6);
+      padding: 0.25rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.6rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .tab-btn.active {
+      background-color: var(--accent-blue);
+      color: var(--text-main);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border-color);
+      border-radius: 10px;
+      padding: 3rem 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background-color 0.2s;
+      background-color: rgba(15, 23, 42, 0.3);
+    }
+
+    .dropzone:hover {
+      border-color: var(--accent-blue);
+      background-color: rgba(59, 130, 246, 0.05);
+    }
+
+    .dropzone i {
+      font-size: 2.5rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .url-input-container {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    input[type="text"], textarea {
+      flex: 1;
+      background-color: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .btn {
+      background-color: var(--accent-blue);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.2rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.9rem;
+      transition: background-color 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+
+    .btn:hover {
+      background-color: var(--accent-blue-hover);
+    }
+
+    .btn-secondary {
+      background-color: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+      border-color: var(--text-muted);
+    }
+
+    .chips-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .chip {
+      background-color: rgba(51, 65, 85, 0.5);
+      border: 1px solid var(--border-color);
+      padding: 0.4rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+
+    .chip:hover {
+      background-color: var(--border-color);
+      color: var(--text-main);
+    }
+
+    /* Result Panel Styling */
+    .placeholder-view {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      height: 100%;
+      color: var(--text-muted);
+      padding: 3rem;
+      border: 1px dashed var(--border-color);
+      border-radius: 8px;
+    }
+
+    .placeholder-view i {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+
+    .analyzing-view {
+      display: none;
+      padding: 2rem;
+    }
+
+    .spinner-box {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid rgba(59, 130, 246, 0.2);
+      border-top-color: var(--accent-blue);
+      border-radius: 50%;
+      animation: spin 1s infinite linear;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .pipeline-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      position: relative;
+    }
+
+    .pipeline-steps::before {
+      content: '';
+      position: absolute;
+      left: 9px;
+      top: 5px;
+      bottom: 5px;
+      width: 2px;
+      background-color: var(--border-color);
+      z-index: 1;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      z-index: 2;
+    }
+
+    .step-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: var(--panel-dark);
+      border: 2px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.6rem;
+      transition: all 0.3s;
+    }
+
+    .step-dot.active {
+      border-color: var(--accent-blue);
+      background-color: var(--accent-blue);
+      box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+    }
+
+    .step-dot.done {
+      border-color: var(--success-green);
+      background-color: var(--success-green);
+    }
+
+    .step-item.active {
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .step-item.done {
+      color: rgba(248, 250, 252, 0.6);
+    }
+
+    .result-view {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .result-hidden {
+      display: none !important;
+    }
+
+    .score-card {
+      background-color: rgba(15, 23, 42, 0.4);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .score-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background-color: var(--accent-blue);
+    }
+
+    .gauge-container {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gauge-svg {
+      transform: rotate(-90deg);
+      width: 100%;
+      height: 100%;
+    }
+
+    .gauge-bg {
+      fill: none;
+      stroke: var(--border-color);
+      stroke-width: 6;
+    }
+
+    .gauge-fill {
+      fill: none;
+      stroke: var(--accent-blue);
+      stroke-width: 6;
+      stroke-dasharray: 226;
+      stroke-dashoffset: 226;
+      transition: stroke-dashoffset 1s ease-out;
+    }
+
+    .gauge-text {
+      position: absolute;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .score-details h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .score-details p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 480px) {
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metric-bar-container {
+      background-color: rgba(15, 23, 42, 0.2);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.75rem;
+    }
+
+    .metric-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .metric-label {
+      color: var(--text-muted);
+    }
+
+    .metric-value {
+      font-weight: 600;
+    }
+
+    .bar-bg {
+      height: 6px;
+      background-color: var(--border-color);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--accent-blue);
+      border-radius: 3px;
+      transition: width 0.8s ease-out;
+    }
+
+    .action-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.5rem;
+      border-top: 1px solid var(--border-color);
+      padding-top: 1rem;
+    }
+
+    .share-btn {
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .share-btn:hover {
+      color: var(--text-main);
+    }
+
+    /* Fact Check UI */
+    .fact-result-card {
+      background-color: rgba(15, 23, 42, 0.4);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .verdict-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+
+    .verdict-false { background-color: rgba(239, 68, 68, 0.15); color: var(--error-red); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .verdict-true { background-color: rgba(16, 185, 129, 0.15); color: var(--success-green); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .verdict-partial { background-color: rgba(245, 158, 11, 0.15); color: var(--warning-yellow); border: 1px solid rgba(245, 158, 11, 0.3); }
+
+    .source-item {
+      border-left: 2px solid var(--border-color);
+      padding-left: 0.75rem;
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+    }
+
+    .source-name {
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 0.15rem;
+    }
+
+    .source-text {
+      color: var(--text-muted);
+    }
+
+    .architecture-note {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      background-color: rgba(15, 23, 42, 0.2);
+      padding: 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo-container">
+      <i class="fa-solid fa-shield-halved logo-icon"></i>
+      <span class="logo-text">TruthShield AI</span>
+    </div>
+    <nav class="nav-links">
+      <a href="#" class="active">Dashboard</a>
+      <a href="#">Enterprise API</a>
+      <a href="#">Documentation</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Left Workspace Panel -->
+    <div class="panel">
+      <div class="panel-title">
+        <i class="fa-solid fa-wand-magic-sparkles" style="color:var(--accent-blue)"></i>
+        Verification Workspace
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('deepfake-tab', this)">
+          <i class="fa-solid fa-photo-film"></i> Deepfake Detection
+        </button>
+        <button class="tab-btn" onclick="switchTab('fact-tab', this)">
+          <i class="fa-solid fa-newspaper"></i> Claim Fact-Check
+        </button>
+      </div>
+
+      <!-- Deepfake Inspector View -->
+      <div id="deepfake-tab" class="tab-content active">
+        <div style="display:flex; flex-direction:column; gap:1.25rem;">
+          <p class="text-muted" style="font-size:0.85rem; color:var(--text-muted)">
+            Submit local files or raw social media audio/video URLs to pass cross-layer analytical scans.
+          </p>
+
+          <div class="dropzone" onclick="document.getElementById('file-upload').click()">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <p style="font-size:0.95rem; font-weight:500; margin-bottom:0.25rem;">Drop audio, image, or video file here</p>
+            <p style="font-size:0.8rem; color:var(--text-muted)">Supports MP4, MOV, MP3, WAV, PNG, JPG (Max 50MB)</p>
+            <input type="file" id="file-upload" style="display:none" onchange="handleFile(this)">
+          </div>
+
+          <div style="text-align:center; color:var(--text-muted); font-size:0.8rem; position:relative; margin:0.25rem 0;">
+            <span style="background-color:var(--panel-dark); padding:0 0.5rem; position:relative; z-index:2;">OR ANALYZE VIA REMOTE SOURCE</span>
+            <div style="position:absolute; top:50%; left:0; right:0; height:1px; background-color:var(--border-color); z-index:1;"></div>
+          </div>
+
+          <div>
+            <label style="font-size:0.8rem; color:var(--text-muted); font-weight:600; text-transform:uppercase;">Stream URL</label>
+            <div class="url-input-container">
+              <input type="text" id="url-input" placeholder="Paste YouTube, X (Twitter), TikTok, or Facebook link...">
+              <button class="btn" onclick="runDemo('url')">Analyze</button>
+            </div>
+          </div>
+
+          <div>
+            <label style="font-size:0.8rem; color:var(--text-muted); font-weight:600; text-transform:uppercase;">Quick Testing Bench</label>
+            <div class="chips-container">
+              <button class="chip" onclick="runDemo('real_video')"><i class="fa-solid fa-video" style="color:var(--success-green)"></i> Broadcast News Camera (Authentic)</button>
+              <button class="chip" onclick="runDemo('deepfake_video')"><i class="fa-solid fa-robot" style="color:var(--error-red)"></i> Politician Speech (AI Face-Swap)</button>
+              <button class="chip" onclick="runDemo('cloned_audio')"><i class="fa-solid fa-microphone-lines" style="color:var(--warning-yellow)"></i> CEO Audio Memo (Voice Clone)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Text Fact Verification View -->
+      <div id="fact-tab" class="tab-content">
+        <div style="display:flex; flex-direction:column; gap:1.25rem;">
+          <p style="font-size:0.85rem; color:var(--text-muted)">
+            Cross-checks textual statements against certified public datasets and web indices via targeted RAG extraction loops.
+          </p>
+
+          <div>
+            <label style="font-size:0.8rem; color:var(--text-muted); font-weight:600; text-transform:uppercase; display:block; margin-bottom:0.4rem;">Statement / Claim Text</label>
+            <textarea id="fact-input" rows="4" placeholder="Enter claims (e.g., 'The federal government announced elimination of income taxes next year'...)"></textarea>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div class="chips-container" style="margin:0;">
+              <button class="chip" onclick="document.getElementById('fact-input').value='Voting machines were hacked in the recent municipal election cycle.'">Sample: Election Security</button>
+            </div>
+            <button class="btn" onclick="runFactCheck()">
+              <i class="fa-solid fa-magnifying-glass"></i> Cross-Verify
+            </button>
+          </div>
+
+          <div id="fact-result-container" style="display:none;">
+            <!-- Rendered Dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <div class="architecture-note">
+        <strong>Forensic Pipeline Architecture:</strong> Processing routes payloads into an asynchronous task queue (Celery/Redis). 
+        Multimodal data layers are evaluated across frame-wise feature distributions (XceptionNet), lip-sync mapping (SyncNet), audio forensics (Wav2Vec2), and linguistic structure scans.
+      </div>
+    </div>
+
+    <!-- Right Analytical Dashboard Results Panel -->
+    <div class="panel" style="justify-content: flex-start;">
+      <div class="panel-title">
+        <i class="fa-solid fa-chart-bar" style="color:var(--accent-blue)"></i>
+        Forensic Intelligence Feed
+      </div>
+
+      <!-- Default Placeholder View -->
+      <div id="result-placeholder" class="placeholder-view">
+        <i class="fa-solid fa-shield-halved"></i>
+        <p style="font-weight: 500; margin-bottom: 0.25rem;">Awaiting Input Payload</p>
+        <p style="font-size:0.8rem;">Upload media objects or submit verification queries to view analytical logs.</p>
+      </div>
+
+      <!-- Asynchronous Step Loader Core -->
+      <div id="analyzing-div" class="analyzing-view">
+        <div class="spinner-box">
+          <div class="spinner"></div>
+          <div>
+            <p style="font-weight:600; font-size:0.95rem;" id="loading-status-text">Initializing 6-Model Ensemble</p>
+            <p style="font-size:0.75rem; color:var(--text-muted)">Executing micro-neural extractions...</p>
+          </div>
+        </div>
+
+        <div class="pipeline-steps">
+          <div class="step-item active" id="step-container0"><div class="step-dot active" id="step0"></div>Loading media file</div>
+          <div class="step-item" id="step-container1"><div class="step-dot" id="step1"></div>Extracting signal matrices</div>
+          <div class="step-item" id="step-container2"><div class="step-dot" id="step2"></div>Running face tracking array</div>
+          <div class="step-item" id="step-container3"><div class="step-dot" id="step3"></div>Lip-sync coherence verification (SyncNet)</div>
+          <div class="step-item" id="step-container4"><div class="step-dot" id="step4"></div>Eye blink geometric metrics</div>
+          <div class="step-item" id="step-container5"><div class="step-dot" id="step5"></div>Acoustic spectrogram parsing (Wav2Vec2)</div>
+          <div class="step-item" id="step-container6"><div class="step-dot" id="step6"></div>Metadata & EXIF integrity scan</div>
+          <div class="step-item" id="step-container7"><div class="step-dot" id="step7"></div>Computing structural trust score</div>
+        </div>
+      </div>
+
+      <!-- Dynamic Summary Dashboard View -->
+      <div id="result-panel" class="result-view result-hidden">
+        <div class="score-card" id="score-card-element">
+          <div class="gauge-container">
+            <svg class="gauge-svg">
+              <circle class="gauge-bg" cx="40" cy="40" r="36"></circle>
+              <circle class="gauge-fill" id="trust-gauge" cx="40" cy="40" r="36"></circle>
+            </svg>
+            <span class="gauge-text" id="score-number">0%</span>
+          </div>
+          <div class="score-details">
+            <h3 id="verdict-label">EVALUATING</h3>
+            <p id="verdict-subtext">Compiling pipeline structural distributions...</p>
+          </div>
+        </div>
+
+        <div>
+          <h4 style="font-size:0.85rem; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.75rem; font-weight:600; letter-spacing:0.5px;">
+            Feature Probability Distributions
+          </h4>
+          <div class="metrics-grid" id="metrics-target-grid">
+            <!-- Driven via Javascript mapping arrays dynamically -->
+          </div>
+        </div>
+
+        <div class="action-row">
+          <span style="font-size:0.75rem; color:var(--text-muted); display:inline-flex; align-items:center; gap:0.25rem;">
+            <i class="fa-solid fa-clock-rotate-left"></i> Immutable Integrity Hash Verified
+          </span>
+          <button class="share-btn" onclick="alert('Analysis report saved to local session space.')">
+            <i class="fa-solid fa-download"></i> Export Forensic Log
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // System Workspace Router
+    function switchTab(tabId, element) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      element.classList.add('active');
+    }
+
+    // 1. Binary Form Payload Handler
+    function handleFile(input) {
+      if (input.files && input.files[0]) {
+        prepareUIForProcessing();
+
+        let formData = new FormData();
+        formData.append("file", input.files[0]);
+
+        fetch('http://127.0.0.1:8000/api/analyze/file', { 
+          method: 'POST', 
+          body: formData 
+        })
+        .then(res => {
+          if(!res.ok) throw new Error("Network response failure");
+          return res.json();
+        })
+        .then(data => pollTaskProgress(data.task_id))
+        .catch(err => handleConnectionError(err));
+      }
+    }
+
+    // 2. Chip Bench and Stream URL Trigger Handler
+    function runDemo(type) {
+      prepareUIForProcessing();
+
+      let formData = new FormData();
+      let payloadValue = type === 'url' ? document.getElementById('url-input').value : "test_bench_" + type;
+      
+      if(type === 'url' && !payloadValue.trim()) {
+        alert("Please enter a valid Stream URL target link first.");
+        resetUIToPlaceholder();
+        return;
+      }
+      
+      formData.append("url", payloadValue);
+
+      fetch('http://127.0.0.1:8000/api/analyze/url', { 
+        method: 'POST', 
+        body: formData 
+      })
+      .then(res => {
+        if(!res.ok) throw new Error("Network response failure");
+        return res.json();
+      })
+      .then(data => pollTaskProgress(data.task_id))
+      .catch(err => handleConnectionError(err));
+    }
+
+    // 3. Asynchronous Worker State Polling Machine
+    function pollTaskProgress(taskId) {
+      let pollInterval = setInterval(() => {
+        fetch(`http://127.0.0.1:8000/api/tasks/${taskId}`)
+          .then(res => res.json())
+          .then(task => {
+            if (task.status === "processing") {
+              // Extract steps text to sync text banners
+              const stepLabels = [
+                "Loading media file", "Extracting signal matrices", "Running face tracking array",
+                "Lip-sync coherence verification (SyncNet)", "Eye blink geometric metrics",
+                "Acoustic spectrogram parsing (Wav2Vec2)", "Metadata & EXIF integrity scan",
+                "Computing structural trust score"
+              ];
+              
+              document.getElementById('loading-status-text').innerText = stepLabels[task.current_step] || "Processing ML Scans...";
+
+              // Reset step indicator cascades
+              for (let i = 0; i < task.current_step; i++) {
+                if (document.getElementById('step' + i)) {
+                  document.getElementById('step' + i).className = 'step-dot done';
+                  document.getElementById('step-container' + i).className = 'step-item done';
+                }
+              }
+              // Activate current state highlight node
+              if (document.getElementById('step' + task.current_step)) {
+                document.getElementById('step' + task.current_step).className = 'step-dot active';
+                document.getElementById('step-container' + task.current_step).className = 'step-item active';
+              }
+            } 
+            else if (task.status === "completed") {
+              clearInterval(pollInterval);
+              // Complete all steps visually
+              document.querySelectorAll('.step-dot').forEach(d => d.className = 'step-dot done');
+              document.querySelectorAll('.step-item').forEach(item => item.className = 'step-item done');
+              
+              setTimeout(() => {
+                document.getElementById('analyzing-div').style.display = 'none';
+                renderDashboardMetrics(task.result);
+              }, 200);
+            }
+          })
+          .catch(err => {
+            clearInterval(pollInterval);
+            handleConnectionError(err);
+          });
+      }, 400);
+    }
+
+    // 4. Live RAG Fact-Check Request Engine
+    function runFactCheck() {
+      const input = document.getElementById('fact-input').value.trim();
+      if (!input) {
+        alert("Please append target text claims before calling the validation engine.");
+        return;
+      }
+      
+      const container = document.getElementById('fact-result-container');
+      container.style.display = 'block';
+      container.innerHTML = `
+        <div style="display:flex; align-items:center; gap:0.5rem; justify-content:center; padding:1.5rem;">
+          <div class="spinner"></div><span style="font-size:0.85rem; color:var(--text-muted)">Querying verified public data indices...</span>
+        </div>`;
+
+      let formData = new FormData();
+      formData.append("claim", input);
+
+      fetch('http://127.0.0.1:8000/api/factcheck', { 
+        method: 'POST', 
+        body: formData 
+      })
+      .then(res => res.json())
+      .then(data => {
+        let badgeClass = 'verdict-partial';
+        if (data.verdict === 'false') badgeClass = 'verdict-false';
+        if (data.verdict === 'true') badgeClass = 'verdict-true';
+
+        let sourcesHtml = data.sources.map(s => `
+          <div class="source-item">
+            <div class="source-name">${s.icon} ${s.name}</div>
+            <div class="source-text">${s.text}</div>
+          </div>
+        `).join('');
+
+        container.innerHTML = `
+          <div class="fact-result-card">
+            <div class="verdict-badge ${badgeClass}">${data.verdict} (Confidence: ${data.confidence}%)</div>
+            <p style="font-size:0.9rem; font-weight:500; margin-bottom:0.5rem; color:var(--text-main);">"${data.claim}"</p>
+            <div style="border-top:1px solid var(--border-color); margin-top:0.75rem; padding-top:0.25rem;">
+              <span style="font-size:0.75rem; font-weight:600; color:var(--text-muted); text-transform:uppercase;">Audited Source Evidence:</span>
+              ${sourcesHtml}
+            </div>
+          </div>`;
+      })
+      .catch(err => {
+        container.innerHTML = `<p style="color:var(--error-red); font-size:0.85rem; padding:1rem; text-align:center;"><i class="fa-solid fa-triangle-exclamation"></i> Error checking claim. Check Python microservice status.</p>`;
+      });
+    }
+
+    // Helper: Reset States for Processing Pipeline
+    function prepareUIForProcessing() {
+      document.getElementById('result-placeholder').style.display = 'none';
+      document.getElementById('result-panel').classList.add('result-hidden');
+      document.getElementById('analyzing-div').style.display = 'block';
+      
+      // Clear timeline highlights to baseline states
+      document.querySelectorAll('.step-dot').forEach(d => d.className = 'step-dot');
+      document.querySelectorAll('.step-item').forEach(item => item.className = 'step-item');
+      document.getElementById('step0').className = 'step-dot active';
+      document.getElementById('step-container0').className = 'step-item active';
+      document.getElementById('loading-status-text').innerText = "Initializing 6-Model Ensemble";
+    }
+
+    // Helper: Fail Gracefully on Backend Connection Loss
+    function handleConnectionError(err) {
+      console.error(err);
+      alert("Connection failure! Ensure your Python backend API server is running on localhost port 8000 via 'python app.py'.");
+      resetUIToPlaceholder();
+    }
+
+    function resetUIToPlaceholder() {
+      document.getElementById('analyzing-div').style.display = 'none';
+      document.getElementById('result-panel').classList.add('result-hidden');
+      document.getElementById('result-placeholder').style.display = 'flex';
+    }
+
+    // Helper: Dynamic Dashboard Metric Assembler
+    function renderDashboardMetrics(res) {
+      const resultPanel = document.getElementById('result-panel');
+      resultPanel.classList.remove('result-hidden');
+
+      // Sync Verdict details
+      document.getElementById('verdict-label').innerText = res.label;
+      document.getElementById('verdict-label').style.color = res.color;
+      document.getElementById('verdict-subtext').innerText = res.sub;
+      document.getElementById('score-number').innerText = `${res.score}%`;
+
+      // Draw SVG trust circular gauge metrics
+      const circle = document.getElementById('trust-gauge');
+      circle.style.stroke = res.color;
+      const circumference = 2 * Math.PI * 36; // 226.19
+      const offset = circumference - (res.score / 100) * circumference;
+      circle.style.strokeDashoffset = offset;
+
+      // Draw Feature Bar Sub-grid
+      const grid = document.getElementById('metrics-target-grid');
+      grid.innerHTML = '';
+      
+      res.indicators.forEach(ind => {
+        const item = document.createElement('div');
+        item.className = 'metric-bar-container';
+        item.innerHTML = `
+          <div class="metric-info">
+            <span class="metric-label">${ind[0]}</span>
+            <span class="metric-value" style="color:${ind[2]}">${ind[1]}%</span>
+          </div>
+          <div class="bar-bg">
+            <div class="bar-fill" style="width:${ind[1]}%; background-color:${ind[2]};"></div>
+          </div>`;
+        grid.appendChild(item);
+      });
+    }
+  </script>
+</body>
+</html>
